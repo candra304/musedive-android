@@ -44,6 +44,7 @@ import gg.neighbor.musedive.core.pairing.PairingStart
 import gg.neighbor.musedive.pairing.BlePairingPeripheral
 import gg.neighbor.musedive.pairing.PairingImport
 import gg.neighbor.musedive.pairing.MacPairing
+import gg.neighbor.musedive.pairing.RelayPairing
 import gg.neighbor.musedive.pairing.PairingService
 import gg.neighbor.musedive.museDive
 import gg.neighbor.musedive.ui.theme.*
@@ -110,9 +111,11 @@ private fun BluetoothPairing(): Boolean {
     val context = LocalContext.current
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
-    var useMac by remember { mutableStateOf(true) }
+    // 0 = Mac relay, 1 = relay phone on the local network, 2 = BLE to Muse on another device.
+    var mode by remember { mutableStateOf(1) }
     var macJob by remember { mutableStateOf<Job?>(null) }
     var macState by remember { mutableStateOf<MacPairing.State?>(null) }
+    var relayState by remember { mutableStateOf<RelayPairing.State?>(null) }
     val paired by context.museDive.pairing.paired.collectAsState()
     var token by remember { mutableStateOf("") }
     var peripheral by remember { mutableStateOf<BlePairingPeripheral?>(null) }
@@ -148,6 +151,29 @@ private fun BluetoothPairing(): Boolean {
         start(afterRequest = true) {}
     }
 
+    val relayStatus = relayState
+    if (relayStatus != null) {
+        val text = when (relayStatus) {
+            is RelayPairing.State.Waiting -> stringResource(R.string.relay_wait, relayStatus.address, relayStatus.code)
+            RelayPairing.State.Advertising -> stringResource(R.string.relay_ready)
+            RelayPairing.State.Checking -> stringResource(R.string.pair_checking)
+            RelayPairing.State.Failed -> stringResource(R.string.relay_failed)
+            RelayPairing.State.Rejected -> stringResource(R.string.pair_error_auth)
+            is RelayPairing.State.Offline -> stringResource(R.string.pair_error_network) + " (" + relayStatus.reason + ")"
+            RelayPairing.State.Storage -> stringResource(R.string.mac_storage)
+            is RelayPairing.State.Paired -> stringResource(R.string.pair_ok, relayStatus.vm)
+        }
+        Text(text)
+        val running = relayStatus is RelayPairing.State.Waiting ||
+            relayStatus == RelayPairing.State.Advertising || relayStatus == RelayPairing.State.Checking
+        if (relayStatus !is RelayPairing.State.Paired) {
+            Key(onClick = {
+                macJob?.cancel()
+                relayState = null
+            }) { Text(stringResource(if (running) R.string.pair_ble_stop else R.string.mac_retry)) }
+        }
+        return true
+    }
     val status = macState
     if (status != null) {
         val text = when (status) {
@@ -171,16 +197,16 @@ private fun BluetoothPairing(): Boolean {
         }
         return true
     }
-    SectionHeading("01", stringResource(if (useMac) R.string.mac_title else R.string.pair_ble_title))
+    SectionHeading("01", stringResource(when (mode) { 0 -> R.string.mac_title; 1 -> R.string.relay_title; else -> R.string.pair_ble_title }))
     val current = peripheral
     val state = current?.state?.collectAsState()?.value
     if (current == null || state is BlePairingPeripheral.State.Failed || state is BlePairingPeripheral.State.Idle) {
-        Text(stringResource(if (useMac) R.string.mac_body else R.string.pair_ble_body))
+        Text(stringResource(when (mode) { 0 -> R.string.mac_body; 1 -> R.string.relay_body; else -> R.string.pair_ble_body }))
         Key(onClick = {
-            useMac = !useMac
+            mode = (mode + 1) % 3
             problem = null
-        }) { Text(stringResource(if (useMac) R.string.mac_other else R.string.mac_title)) }
-        if (useMac && paired) {
+        }) { Text(stringResource(when (mode) { 0 -> R.string.relay_next; 1 -> R.string.mac_other; else -> R.string.mac_title })) }
+        if (mode != 2 && paired) {
             Text(stringResource(R.string.mac_existing))
             return false
         }
@@ -216,7 +242,7 @@ private fun BluetoothPairing(): Boolean {
                 }
                 token = pasted
             }
-            if (useMac) {
+            if (mode != 2) {
                 val sdk = PairingStart.pasted(token)
                 if (sdk == null) {
                     problem = resources.getString(R.string.pair_ble_token_invalid)
@@ -227,26 +253,30 @@ private fun BluetoothPairing(): Boolean {
                 problem = null
                 peripheral?.stop()
                 peripheral = null
-                macState = MacPairing.State.Waiting
+                if (mode == 0) macState = MacPairing.State.Waiting
                 macJob = scope.launch {
                     val job = coroutineContext[Job]
                     try {
                         PairingService.duringSetup(context) {
-                            MacPairing(context).run(sdk) { if (job?.isActive == true) macState = it }
+                            if (mode == 0) {
+                                MacPairing(context).run(sdk) { if (job?.isActive == true) macState = it }
+                            } else {
+                                RelayPairing(context).run(sdk) { if (job?.isActive == true) relayState = it }
+                            }
                         }
                     } catch (_: kotlinx.coroutines.TimeoutCancellationException) {
-                        macState = MacPairing.State.Failed
+                        if (mode == 0) macState = MacPairing.State.Failed else relayState = RelayPairing.State.Failed
                     } catch (cancel: kotlinx.coroutines.CancellationException) {
                         throw cancel
                     } catch (_: IllegalStateException) {
-                        macState = MacPairing.State.Failed
+                        if (mode == 0) macState = MacPairing.State.Failed else relayState = RelayPairing.State.Failed
                     } catch (_: SecurityException) {
-                        macState = MacPairing.State.Failed
+                        if (mode == 0) macState = MacPairing.State.Failed else relayState = RelayPairing.State.Failed
                     }
                 }
             } else start(afterRequest = false) { permissions.launch(it) }
         }) {
-            Text(stringResource(if (token.isBlank()) R.string.pair_ble_paste else if (useMac) R.string.mac_start else R.string.pair_ble_start))
+            Text(stringResource(if (token.isBlank()) R.string.pair_ble_paste else when (mode) { 0 -> R.string.mac_start; 1 -> R.string.relay_start; else -> R.string.pair_ble_start }))
         }
     } else if (state !is BlePairingPeripheral.State.Paired) {
         Key(modifier = Modifier.padding(top = 8.dp), onClick = { current.stop() }) { Text(stringResource(R.string.pair_ble_stop)) }

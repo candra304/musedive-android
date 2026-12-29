@@ -19,3 +19,4 @@ rootProject.name = "MuseDive-Android"
 include(":core")
 include(":app")
 include(":avatar")
+include(":relay")

@@ -12,8 +12,8 @@ android {
         // 26: notification channels, startForegroundService and continued gestures (DESIGN.md "SDK levels").
         minSdk = 26
         targetSdk = 36
-        versionCode = 104
-        versionName = "0.1.3-id.1"
+        versionCode = 105
+        versionName = "0.1.3-id.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

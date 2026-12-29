@@ -126,6 +126,13 @@
     <string name="mac_storage">Pairing ini tidak bisa disimpan. Periksa koneksi yang ada lalu coba lagi.</string>
     <string name="mac_existing">HP ini sudah punya pairing. Untuk menggantinya, lupakan dulu di Detail.</string>
     <string name="mac_retry">Coba lagi</string>
+    <string name="relay_title">Lewat HP relay</string>
+    <string name="relay_body">Tidak punya Mac? Pasang MuseDive Relay di HP Android lain dalam Wi-Fi yang sama (atau hotspot HP ini). HP itu hanya meneruskan paket Bluetooth dan tidak pernah melihat kuncimu. Salin token SDK-mu, lalu ketuk Tempel dan mulai.</string>
+    <string name="relay_start">Mulai lewat HP relay</string>
+    <string name="relay_wait">Di HP relay, masukkan alamat %1$s dan kode %2$s. Kode hanya sekali pakai dan kedaluwarsa dalam 5 menit.</string>
+    <string name="relay_ready">Relay tersambung dan menyiarkan Bluetooth. Buka Muse di HP ini. Di Perangkat, izinkan perangkat komunitas dan tambahkan MG-relay. Pilih Pakai koneksi saat ini kalau ditanya.</string>
+    <string name="relay_failed">Relay terputus, kode salah, atau kehabisan waktu. Periksa kedua HP dalam Wi-Fi yang sama, lalu coba lagi.</string>
+    <string name="relay_next">Tidak punya Mac? Lewat HP relay</string>
     <string name="pair_ble_title">Hubungkan lewat Bluetooth</string>
     <string name="pair_ble_body">Salin token SDK-mu dari Muse Gadgets. Ketuk Tempel dan mulai, lalu izinkan Perangkat di sekitar. Kamu butuh Muse di HP atau tablet kedua untuk menyetujui pairing.</string>
     <string name="pair_ble_paste">Tempel dan mulai</string>
