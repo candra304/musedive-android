@@ -137,7 +137,7 @@
     <string name="mac_existing">This phone already has a pairing. To replace it, first forget it in Details.</string>
     <string name="mac_retry">Try again</string>
     <string name="relay_title">Use a relay phone</string>
-    <string name="relay_body">No Mac? Install MuseDive Relay on another Android phone on the same Wi-Fi (or this phone's hotspot). It only forwards Bluetooth packets and never sees your keys. Copy your SDK token, then tap Paste and start.</string>
+    <string name="relay_body">No Mac? Install MuseDive Relay on another Android phone on the same Wi-Fi (or a hotspot from this phone). It only forwards Bluetooth packets and never sees your keys. Copy your SDK token, then tap Paste and start.</string>
     <string name="relay_start">Start with relay phone</string>
     <string name="relay_wait">On the relay phone, enter address %1$s and code %2$s. The code works once and expires in 5 minutes.</string>
     <string name="relay_ready">Relay connected and advertising. Open Muse on this phone. In Devices, allow community devices and add MG-relay. Choose Use current connection if asked.</string>
