@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_phase_ready">Siap bicara</string>
+    <string name="home_phase_setup">Siapkan MuseDive</string>
+    <string name="home_phase_off">Koneksi mati</string>
+    <string name="home_phase_paused">Akses dijeda</string>
+    <string name="home_phase_working">Muse sedang bekerja</string>
+    <string name="home_send">Kirim</string>
+    <string name="home_start">Siapkan dan tunggu</string>
+    <string name="avatar_show">Tampilkan avatar</string>
+    <string name="avatar_hide">Sembunyikan avatar</string>
+</resources>

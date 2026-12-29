@@ -4,4 +4,5 @@
     <string name="details_last_turn">前回の会話</string>
     <string name="details_confirm_forget">ペアリングを消しますか？ 次に接続するときは、もう一度ペアリングが必要です。</string>
     <string name="details_keep">ペアリングを残す</string>
+    <string name="language_indonesian" translatable="false">Bahasa Indonesia</string>
 </resources>

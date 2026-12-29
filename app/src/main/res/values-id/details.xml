@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="details_language">Bahasa</string>
+    <string name="details_link">Koneksi</string>
+    <string name="details_last_turn">Percakapan terakhir</string>
+    <string name="details_confirm_forget">Lupakan pairing ini? Kamu harus menghubungkan lagi untuk tersambung kembali.</string>
+    <string name="details_keep">Pertahankan pairing</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_japanese" translatable="false">日本語</string>
+    <string name="language_indonesian" translatable="false">Bahasa Indonesia</string>
+</resources>

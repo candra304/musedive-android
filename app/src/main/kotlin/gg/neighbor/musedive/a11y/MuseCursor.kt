@@ -128,7 +128,7 @@ class MuseCursor(private val service: PilotAccessibilityService) {
             canvas.scale(if (x + 26 > width / density) -1f else 1f, if (y + 31 > height / density) -1f else 1f)
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = 4f
-            paint.color = 0xFF321A14.toInt()
+            paint.color = 0xFF0A1F44.toInt()
             paint.alpha = (125 * alpha).toInt()
             canvas.drawPath(arrow, paint)
             paint.strokeWidth = 2.5f
@@ -136,7 +136,7 @@ class MuseCursor(private val service: PilotAccessibilityService) {
             paint.alpha = (255 * alpha).toInt()
             canvas.drawPath(arrow, paint)
             paint.style = Paint.Style.FILL
-            paint.color = ORANGE
+            paint.color = BLUE
             paint.alpha = (255 * alpha).toInt()
             canvas.drawPath(arrow, paint)
             // No frames are needed while a stationary pointer waits for the fade.
@@ -152,11 +152,11 @@ class MuseCursor(private val service: PilotAccessibilityService) {
             val t = age / 380f
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = 3f - 1.5f * t
-            paint.color = ORANGE
+            paint.color = BLUE
             paint.alpha = (225 * (1 - t)).toInt()
             canvas.drawCircle(m.targetX / density, m.targetY / density, 5 + 29 * t * (2 - t), paint)
         }
     }
 
-    private companion object { const val ORANGE = 0xFFE5532D.toInt() }
+    private companion object { const val BLUE = 0xFF1287F5.toInt() }
 }
